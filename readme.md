@@ -22,7 +22,7 @@ The codebase processes raw Gas Chromatography–Mass Spectrometry (GC/MS) peak-t
  8. [Outputs & Visualizations](#-outputs--visualizations)
  9. [Methodology Summary](#-methodology-summary)
 10. [Citation](#-citation)
-11. [Funding & License](#-funding--license)
+11. [License](#-license)
 
 ---
 
@@ -78,18 +78,48 @@ This codebase was updated to address peer-review comments for *PLOS ONE* (Manusc
 ## 📂 Repository Structure
 
 ```text
-├── Subject_Code.py             # Main 22-subject identification pipeline (11 classifiers + XAI)
-├── Sample_Code.py              # Main 3-class sampling-method classification pipeline (GroupKFold)
-├── analyze_voc_data.py         # Exploratory dataset analysis & summary visualizations
-├── VOC Raw Data2/              # Raw GC/MS HP ChemStation .TXT peak-table files
+├── Subject_Code.py                              # Main 22-subject identification pipeline (11 classifiers + XAI)
+├── Sample_Code.py                               # Main 3-class sampling-method classification pipeline (GroupKFold)
+├── analyze_voc_data.py                          # Exploratory dataset analysis & summary visualizations
+├── requirements.txt                             # Python dependencies
+├── LICENSE                                      # CC BY 4.0 license
+├── README.md                                    # Project documentation
+├── VOC Raw Data2/                               # Raw GC/MS HP ChemStation .TXT peak-table files (132 files)
 │   ├── Subject01/
-│   │   ├── A1.TXT              # Arm/Funnel sample
-│   │   ├── G1.TXT              # Gauze swab sample
-│   │   └── S1.TXT              # Suit fabric sample
-│   └── ...                     # 22 analyzed subject folders (132 total samples)
-├── subject_results/            # Auto-generated outputs (Excel tables & publication figures)
-├── requirements.txt            # Python dependencies
-└── README.md
+│   │   ├── A1.TXT, A2.TXT                       # Arm/Funnel samples (Sessions 1 & 2)
+│   │   ├── G1.TXT, G2.TXT                       # Gauze swab samples (Sessions 1 & 2)
+│   │   └── S1.TXT, S2.TXT                       # Suit fabric samples (Sessions 1 & 2)
+│   └── Subject03 ... Subject25/                 # 22 analyzed subjects (pilot-only 02, 04, 07 excluded)
+├── Data_Figures/                                # Processed dataset matrices & exploratory figure
+│   ├── voc_combined_dataset.csv
+│   ├── voc_feature_matrix.csv
+│   └── voc_data_analysis.png
+├── sample_figures/                              # Sampling-method classification outputs
+│   ├── voc_classification_metrics.xlsx
+│   ├── feature_importance.csv
+│   ├── Figure1_Confusion_Matrix.png
+│   ├── Figure2_ROC_Curves.png
+│   └── Figure3_Feature_Importance.png
+└── subject_results/                             # 22-subject identification outputs & figures
+    ├── subject_augmentation_results.xlsx
+    ├── Table2_PerClass_Performance.csv
+    ├── Figure1_Feature_Engineering_Summary.png
+    ├── Figure2_CatBoost_Feature_Importance_Top10.png
+    ├── Figure3_Classifier_Comparison.png
+    ├── Figure4_Random Forest_Detailed_Metrics.png
+    ├── Figure4_Decision Tree_Detailed_Metrics.png
+    ├── Figure5_Random Forest_Confusion_Matrix.png
+    ├── Figure5_Decision Tree_Confusion_Matrix.png
+    ├── Figure6_Confusion_Matrix.png
+    ├── Figure6_Random Forest_ROC.png
+    ├── Figure6_Decision Tree_ROC.png
+    ├── Figure7_Random Forest_PRC.png
+    ├── Figure7_Radar_Chart.png
+    ├── Figure8_Radar_Chart.png
+    ├── Figure11_Feature_Importance.png
+    ├── Figure12_Accuracy_Loss_Curves.png
+    ├── Figure13_AUC_Performance.png
+    └── Figure13_Random Forest_AUC_Metrics.png
 ```
 
 ---
@@ -111,7 +141,7 @@ pip install -r requirements.txt
 
 ## 📊 Data Preparation
 
-The de-identified raw GC/MS peak-table `.TXT` files are organized under `VOC Raw Data2/` by subject folder (`Subject01` through `Subject25`, excluding the 3 pilot-only subjects `Subject02`, `Subject04`, and `Subject07` who did not complete the standardized main-study protocol). Each subject folder contains six `.TXT` files covering two sessions across all three sampling modalities (`A` = Arm/Funnel, `G` = Gauze, `S` = Suit).
+The de-identified raw GC/MS peak-table `.TXT` files are stored in `VOC Raw Data2/` across 22 subject folders (`Subject01`, `Subject03`, `Subject05`, `Subject06`, and `Subject08`–`Subject25`; the 3 pilot-only subjects `Subject02`, `Subject04`, and `Subject07` did not complete the standardized main-study protocol and were excluded). Each subject folder contains six `.TXT` files covering two sessions across all three sampling modalities (`A` = Arm/Funnel, `G` = Gauze, `S` = Suit). Pre-processed feature matrices are also provided in `Data_Figures/voc_combined_dataset.csv` and `Data_Figures/voc_feature_matrix.csv`.
 
 ---
 
@@ -120,13 +150,13 @@ The de-identified raw GC/MS peak-table `.TXT` files are organized under `VOC Raw
 Run each stage of the pipeline from the repository root:
 
 ```bash
-# 1. Exploratory VOC dataset analysis (Figure 4)
+# 1. Exploratory VOC dataset analysis (outputs to Data_Figures/)
 python analyze_voc_data.py
 
-# 2. Three-class sampling-method classification with subject-level 5-fold GroupKFold (Table 2, Figs 5, 12–14)
+# 2. Three-class sampling-method classification with subject-level 5-fold GroupKFold (outputs to sample_figures/)
 python Sample_Code.py
 
-# 3. 22-subject identification across 11 classifiers with signal-level augmentation & XAI (Table 3, Figs 6–11, 15–16)
+# 3. 22-subject identification across 11 classifiers with signal-level augmentation & XAI (outputs to subject_results/)
 python Subject_Code.py
 ```
 
@@ -134,10 +164,11 @@ python Subject_Code.py
 
 ## 📈 Outputs & Visualizations
 
-Executing the scripts populates `subject_results/` (and corresponding sample-analysis output folders) with:
+Executing the scripts generates all quantitative tables and publication figures across three output directories:
 
-* Quantitative cross-validation summary tables (`.xlsx`) reporting Accuracy, Macro Precision, Macro Recall, Macro F1-score, Macro AUC, and Macro AP.
-* Confusion matrices, aggregated One-vs-Rest ROC and Precision-Recall (AP) curves, per-subject AUC distributions, training/validation accuracy and loss curves, radar comparisons, and Top-10 feature importance plots.
+* `Data_Figures/`: Combined raw dataset (`voc_combined_dataset.csv`), extracted feature matrix (`voc_feature_matrix.csv`), and dataset distribution summary (`voc_data_analysis.png`).
+* `sample_figures/`: Sampling-method classification metrics (`voc_classification_metrics.xlsx`), feature importance scores (`feature_importance.csv`), confusion matrix, ROC curves, and feature importance plots.
+* `subject_results/`: Full 11-classifier benchmark (`subject_augmentation_results.xlsx`), per-class metrics (`Table2_PerClass_Performance.csv`), classifier comparison bar charts, Random Forest & Decision Tree detailed metrics, confusion matrices, aggregated One-vs-Rest ROC and Precision-Recall (PRC) curves, per-subject AUC distributions, training/validation accuracy and loss curves, radar charts, and Top-10 feature importance plots.
 
 ---
 
@@ -173,8 +204,8 @@ If you use this code or dataset in your research, please cite our *PLOS ONE* art
 
 ---
 
-## 💰 Funding & License
+## 📄 License
+
+This project is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) — see the `LICENSE` file in this repository for details.
 
 **Financial Disclosure:** Data collection for this study was supported by a Small Business Innovation Research (SBIR) grant from the United States Department of Homeland Security in cooperation with Li Creative Technologies (Florham Park, New Jersey) and Clarkson University. The funders had no role in study design, data analysis, decision to publish, or preparation of the manuscript. The authors received no funding for the data analysis, modeling, or preparation of this manuscript.
-
-**License:** Released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
