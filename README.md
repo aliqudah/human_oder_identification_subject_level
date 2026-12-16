@@ -53,20 +53,6 @@ The pipeline evaluates the efficacy of various pattern recognition techniques in
 
 ---
 
-## 🔍 PLOS ONE Reviewer Revisions
-This specific codebase (`subject_code4.py`) has been explicitly updated to address peer-review comments for PLOS ONE (Manuscript ID: PONE-D-25-67677):
-
-1. **Baseline vs. Augmented Comparison (Reviewer #1, Comment 8):** 
-   * *Addition:* Added `create_raw_dataset()` and `print_augmentation_comparison()` functions.
-   * *Result:* The script now evaluates models on raw, un-augmented data first, then prints a dedicated console table comparing Raw Accuracy/AUC against Augmented Accuracy/AUC to empirically prove the efficacy of the augmentation strategy.
-2. **Top-K Feature Importance (Reviewer #1, Comment 7):** 
-   * *Addition:* Modified `plot_feature_importance()` to accept a `top_k` parameter.
-   * *Result:* The feature importance bar chart now strictly displays only the **Top 10** most important features, preventing visual clutter and improving interpretability.
-3. **Robust AUC Calculation Verification (Reviewer #1, Comment 10):** 
-   * *Addition:* Enhanced `calculate_metrics_signal_augmented()` with safe fallback handling.
-   * *Result:* The macro-average AUC is calculated using a verified One-vs-Rest (OvR) approach. The code explicitly handles edge cases in cross-validation folds where a class might be temporarily missing, ensuring the high Macro-AUC (0.989) is mathematically sound and reproducible.
-
----
 
 ## 📂 Repository Structure
 ```text
